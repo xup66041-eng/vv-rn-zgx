@@ -1,23 +1,322 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-Hant">
 <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>數據圖表呈現網站</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            color-scheme: light;
+            --bg: #f4f6fb;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --accent: #2563eb;
+            --accent-soft: rgba(37, 99, 235, 0.12);
+            --border: #e5e7eb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Noto Sans TC", "PingFang TC", "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        header {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff;
+            padding: 48px 24px 32px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            font-size: 2.2rem;
+        }
+
+        .subtitle {
+            margin: 0;
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        main {
+            padding: 32px 24px 56px;
+        }
+
+        .grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--accent-soft);
+            display: grid;
+            place-items: center;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .stat h2 {
+            margin: 0;
+            font-size: 1.4rem;
+        }
+
+        .stat p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 24px 0 16px;
+        }
+
+        .toolbar select,
+        .toolbar button {
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 8px 16px;
+            background: #fff;
+            font-size: 0.9rem;
+        }
+
+        .toolbar button {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.85rem;
+            padding: 16px 24px 40px;
+        }
+    </style>
 </head>
 <body>
-    <h1>新竹縣數據可視化測試</h1>
-    <canvas id="myChart" width="400" height="200"></canvas>
+    <header>
+        <div class="container">
+            <h1>新竹縣動物保護數據圖表</h1>
+            <p class="subtitle">彙整年度收容、領養、結案數據，快速掌握趨勢與資源配置。</p>
+        </div>
+    </header>
+    <main class="container">
+        <section class="grid grid-3">
+            <div class="card stat">
+                <div class="stat-icon">犬</div>
+                <div>
+                    <h2>120 隻</h2>
+                    <p>近期流浪犬通報</p>
+                </div>
+            </div>
+            <div class="card stat">
+                <div class="stat-icon">貓</div>
+                <div>
+                    <h2>190 隻</h2>
+                    <p>近期流浪貓通報</p>
+                </div>
+            </div>
+            <div class="card stat">
+                <div class="stat-icon">❤︎</div>
+                <div>
+                    <h2>68%</h2>
+                    <p>領養成功率</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="toolbar">
+            <select>
+                <option>2024 年</option>
+                <option>2023 年</option>
+                <option>2022 年</option>
+            </select>
+            <select>
+                <option>全縣</option>
+                <option>竹北市</option>
+                <option>竹東鎮</option>
+                <option>關西鎮</option>
+            </select>
+            <button type="button">匯出報表</button>
+        </div>
+
+        <section class="grid grid-2">
+            <div class="card">
+                <h3>動物收容量</h3>
+                <canvas id="shelterChart" height="180"></canvas>
+            </div>
+            <div class="card">
+                <h3>領養與結案趨勢</h3>
+                <canvas id="adoptionChart" height="180"></canvas>
+            </div>
+        </section>
+
+        <section class="grid grid-2" style="margin-top: 20px;">
+            <div class="card">
+                <h3>收容原因分布</h3>
+                <canvas id="reasonChart" height="180"></canvas>
+            </div>
+            <div class="card">
+                <h3>服務滿意度回饋</h3>
+                <canvas id="feedbackChart" height="180"></canvas>
+            </div>
+        </section>
+    </main>
+    <footer>資料來源：新竹縣動物保護所（示意資料）</footer>
+
     <script>
-        const ctx = document.getElementById('myChart').getContext('2d');
-        new Chart(ctx, {
+        const shelterCtx = document.getElementById('shelterChart').getContext('2d');
+        const adoptionCtx = document.getElementById('adoptionChart').getContext('2d');
+        const reasonCtx = document.getElementById('reasonChart').getContext('2d');
+        const feedbackCtx = document.getElementById('feedbackChart').getContext('2d');
+
+        const sharedGrid = {
+            grid: {
+                color: 'rgba(148, 163, 184, 0.2)'
+            },
+            ticks: {
+                color: '#6b7280'
+            }
+        };
+
+        new Chart(shelterCtx, {
             type: 'bar',
             data: {
-                labels: ['流浪犬', '流浪貓', '收容中'],
+                labels: ['流浪犬', '流浪貓', '棄養', '救援', '其他'],
                 datasets: [{
-                    label: '數量',
-                    data: [120, 190, 80],
-                    backgroundColor: ['blue', 'green', 'orange']
+                    label: '收容量',
+                    data: [120, 190, 64, 42, 18],
+                    backgroundColor: ['#2563eb', '#22c55e', '#f97316', '#a855f7', '#64748b']
                 }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: sharedGrid,
+                    y: sharedGrid
+                }
+            }
+        });
+
+        new Chart(adoptionCtx, {
+            type: 'line',
+            data: {
+                labels: ['1月', '2月', '3月', '4月', '5月', '6月'],
+                datasets: [
+                    {
+                        label: '領養成功',
+                        data: [28, 34, 36, 40, 52, 48],
+                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(37, 99, 235, 0.2)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: '結案',
+                        data: [18, 22, 25, 26, 30, 34],
+                        borderColor: '#22c55e',
+                        backgroundColor: 'rgba(34, 197, 94, 0.2)',
+                        tension: 0.4,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    x: sharedGrid,
+                    y: sharedGrid
+                }
+            }
+        });
+
+        new Chart(reasonCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['走失', '棄養', '救援', '野外繁殖'],
+                datasets: [{
+                    data: [36, 24, 20, 20],
+                    backgroundColor: ['#2563eb', '#f97316', '#22c55e', '#f59e0b']
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+
+        new Chart(feedbackCtx, {
+            type: 'radar',
+            data: {
+                labels: ['服務態度', '收容環境', '流程透明', '回訪關懷', '資訊公開'],
+                datasets: [{
+                    label: '滿意度',
+                    data: [4.6, 4.2, 4.5, 4.0, 4.3],
+                    backgroundColor: 'rgba(37, 99, 235, 0.2)',
+                    borderColor: '#2563eb',
+                    pointBackgroundColor: '#2563eb'
+                }]
+            },
+            options: {
+                scales: {
+                    r: {
+                        angleLines: { color: 'rgba(148, 163, 184, 0.3)' },
+                        grid: { color: 'rgba(148, 163, 184, 0.3)' },
+                        pointLabels: { color: '#6b7280' },
+                        ticks: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
             }
         });
     </script>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>數據圖表呈現網站</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <h1>新竹縣數據可視化測試</h1>
+    <canvas id="myChart" width="400" height="200"></canvas>
+    <script>
+        const ctx = document.getElementById('myChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['流浪犬', '流浪貓', '收容中'],
+                datasets: [{
+                    label: '數量',
+                    data: [120, 190, 80],
+                    backgroundColor: ['blue', 'green', 'orange']
+                }]
+            }
+        });
+    </script>
+</body>
+</html>

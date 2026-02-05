@@ -167,18 +167,18 @@
         </section>
 
         <div class="toolbar">
-            <select>
+            <select id="yearFilter" aria-label="選擇年份">
                 <option>2024 年</option>
                 <option>2023 年</option>
                 <option>2022 年</option>
             </select>
-            <select>
+            <select id="areaFilter" aria-label="選擇行政區">
                 <option>全縣</option>
                 <option>竹北市</option>
                 <option>竹東鎮</option>
                 <option>關西鎮</option>
             </select>
-            <button type="button">匯出報表</button>
+            <button type="button" id="exportBtn">匯出報表</button>
         </div>
 
         <section class="grid grid-2">
@@ -210,6 +210,9 @@
         const adoptionCtx = document.getElementById('adoptionChart').getContext('2d');
         const reasonCtx = document.getElementById('reasonChart').getContext('2d');
         const feedbackCtx = document.getElementById('feedbackChart').getContext('2d');
+        const yearFilter = document.getElementById('yearFilter');
+        const areaFilter = document.getElementById('areaFilter');
+        const exportBtn = document.getElementById('exportBtn');
 
         const sharedGrid = {
             grid: {
@@ -220,13 +223,106 @@
             }
         };
 
-        new Chart(shelterCtx, {
+        const dataStore = {
+            '2024 年': {
+                '全縣': {
+                    shelter: [120, 190, 64, 42, 18],
+                    adoption: [28, 34, 36, 40, 52, 48],
+                    closure: [18, 22, 25, 26, 30, 34],
+                    reasons: [36, 24, 20, 20],
+                    feedback: [4.6, 4.2, 4.5, 4.0, 4.3]
+                },
+                '竹北市': {
+                    shelter: [42, 76, 20, 12, 6],
+                    adoption: [12, 15, 18, 20, 24, 22],
+                    closure: [8, 10, 12, 14, 16, 18],
+                    reasons: [40, 22, 18, 20],
+                    feedback: [4.7, 4.3, 4.6, 4.2, 4.4]
+                },
+                '竹東鎮': {
+                    shelter: [30, 44, 18, 16, 4],
+                    adoption: [6, 8, 10, 12, 14, 13],
+                    closure: [5, 6, 8, 9, 10, 12],
+                    reasons: [34, 26, 22, 18],
+                    feedback: [4.4, 4.0, 4.2, 3.9, 4.1]
+                },
+                '關西鎮': {
+                    shelter: [18, 26, 12, 8, 8],
+                    adoption: [4, 6, 8, 8, 10, 9],
+                    closure: [3, 4, 5, 6, 7, 8],
+                    reasons: [30, 28, 24, 18],
+                    feedback: [4.3, 4.1, 4.0, 3.8, 3.9]
+                }
+            },
+            '2023 年': {
+                '全縣': {
+                    shelter: [110, 170, 70, 38, 20],
+                    adoption: [24, 30, 32, 36, 44, 46],
+                    closure: [16, 20, 22, 24, 28, 32],
+                    reasons: [32, 28, 18, 22],
+                    feedback: [4.4, 4.1, 4.3, 3.9, 4.2]
+                },
+                '竹北市': {
+                    shelter: [38, 68, 22, 10, 6],
+                    adoption: [10, 12, 14, 18, 20, 21],
+                    closure: [7, 9, 10, 12, 14, 16],
+                    reasons: [36, 26, 16, 22],
+                    feedback: [4.5, 4.2, 4.4, 4.0, 4.2]
+                },
+                '竹東鎮': {
+                    shelter: [28, 42, 18, 14, 6],
+                    adoption: [5, 7, 9, 10, 12, 11],
+                    closure: [4, 5, 7, 8, 9, 10],
+                    reasons: [30, 30, 20, 20],
+                    feedback: [4.2, 3.9, 4.1, 3.8, 4.0]
+                },
+                '關西鎮': {
+                    shelter: [16, 20, 12, 10, 6],
+                    adoption: [3, 5, 6, 7, 8, 9],
+                    closure: [2, 3, 4, 5, 6, 7],
+                    reasons: [28, 30, 22, 20],
+                    feedback: [4.1, 3.8, 3.9, 3.7, 3.8]
+                }
+            },
+            '2022 年': {
+                '全縣': {
+                    shelter: [98, 150, 58, 32, 16],
+                    adoption: [20, 24, 28, 30, 34, 38],
+                    closure: [14, 16, 18, 20, 24, 28],
+                    reasons: [30, 26, 22, 22],
+                    feedback: [4.2, 4.0, 4.1, 3.8, 4.0]
+                },
+                '竹北市': {
+                    shelter: [34, 60, 18, 8, 6],
+                    adoption: [8, 10, 12, 14, 16, 18],
+                    closure: [6, 7, 8, 10, 12, 14],
+                    reasons: [34, 24, 20, 22],
+                    feedback: [4.3, 4.0, 4.2, 3.9, 4.0]
+                },
+                '竹東鎮': {
+                    shelter: [24, 36, 16, 12, 4],
+                    adoption: [4, 6, 8, 9, 10, 12],
+                    closure: [3, 4, 6, 7, 8, 9],
+                    reasons: [28, 28, 22, 22],
+                    feedback: [4.0, 3.8, 4.0, 3.7, 3.9]
+                },
+                '關西鎮': {
+                    shelter: [14, 18, 10, 8, 6],
+                    adoption: [2, 4, 5, 6, 7, 8],
+                    closure: [2, 3, 4, 4, 5, 6],
+                    reasons: [26, 30, 24, 20],
+                    feedback: [3.9, 3.7, 3.8, 3.6, 3.7]
+                }
+            }
+        };
+
+        const shelterChart = new Chart(shelterCtx, {
             type: 'bar',
             data: {
                 labels: ['流浪犬', '流浪貓', '棄養', '救援', '其他'],
                 datasets: [{
                     label: '收容量',
-                    data: [120, 190, 64, 42, 18],
+                    data: dataStore['2024 年']['全縣'].shelter,
                     backgroundColor: ['#2563eb', '#22c55e', '#f97316', '#a855f7', '#64748b']
                 }]
             },
@@ -242,14 +338,14 @@
             }
         });
 
-        new Chart(adoptionCtx, {
+        const adoptionChart = new Chart(adoptionCtx, {
             type: 'line',
             data: {
                 labels: ['1月', '2月', '3月', '4月', '5月', '6月'],
                 datasets: [
                     {
                         label: '領養成功',
-                        data: [28, 34, 36, 40, 52, 48],
+                        data: dataStore['2024 年']['全縣'].adoption,
                         borderColor: '#2563eb',
                         backgroundColor: 'rgba(37, 99, 235, 0.2)',
                         tension: 0.4,
@@ -257,7 +353,7 @@
                     },
                     {
                         label: '結案',
-                        data: [18, 22, 25, 26, 30, 34],
+                        data: dataStore['2024 年']['全縣'].closure,
                         borderColor: '#22c55e',
                         backgroundColor: 'rgba(34, 197, 94, 0.2)',
                         tension: 0.4,
@@ -277,12 +373,12 @@
             }
         });
 
-        new Chart(reasonCtx, {
+        const reasonChart = new Chart(reasonCtx, {
             type: 'doughnut',
             data: {
                 labels: ['走失', '棄養', '救援', '野外繁殖'],
                 datasets: [{
-                    data: [36, 24, 20, 20],
+                    data: dataStore['2024 年']['全縣'].reasons,
                     backgroundColor: ['#2563eb', '#f97316', '#22c55e', '#f59e0b']
                 }]
             },
@@ -293,13 +389,13 @@
             }
         });
 
-        new Chart(feedbackCtx, {
+        const feedbackChart = new Chart(feedbackCtx, {
             type: 'radar',
             data: {
                 labels: ['服務態度', '收容環境', '流程透明', '回訪關懷', '資訊公開'],
                 datasets: [{
                     label: '滿意度',
-                    data: [4.6, 4.2, 4.5, 4.0, 4.3],
+                    data: dataStore['2024 年']['全縣'].feedback,
                     backgroundColor: 'rgba(37, 99, 235, 0.2)',
                     borderColor: '#2563eb',
                     pointBackgroundColor: '#2563eb'
@@ -318,6 +414,56 @@
                     legend: { display: false }
                 }
             }
+        });
+
+        const updateCharts = () => {
+            const year = yearFilter.value;
+            const area = areaFilter.value;
+            const selection = dataStore[year][area];
+
+            shelterChart.data.datasets[0].data = selection.shelter;
+            shelterChart.update();
+
+            adoptionChart.data.datasets[0].data = selection.adoption;
+            adoptionChart.data.datasets[1].data = selection.closure;
+            adoptionChart.update();
+
+            reasonChart.data.datasets[0].data = selection.reasons;
+            reasonChart.update();
+
+            feedbackChart.data.datasets[0].data = selection.feedback;
+            feedbackChart.update();
+        };
+
+        yearFilter.addEventListener('change', updateCharts);
+        areaFilter.addEventListener('change', updateCharts);
+
+        exportBtn.addEventListener('click', () => {
+            const year = yearFilter.value;
+            const area = areaFilter.value;
+            const selection = dataStore[year][area];
+            const rows = [
+                ['欄位', '數值'],
+                ['流浪犬', selection.shelter[0]],
+                ['流浪貓', selection.shelter[1]],
+                ['棄養', selection.shelter[2]],
+                ['救援', selection.shelter[3]],
+                ['其他', selection.shelter[4]],
+                ['1-6月領養成功', selection.adoption.join(' / ')],
+                ['1-6月結案', selection.closure.join(' / ')],
+                ['收容原因', selection.reasons.join(' / ')],
+                ['滿意度', selection.feedback.join(' / ')]
+            ];
+            const csvContent = rows.map((row) => row.join(',')).join('\n');
+            const blob = new Blob([`\ufeff${csvContent}`], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `animal-dashboard-${year}-${area}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
         });
     </script>
 </body>
